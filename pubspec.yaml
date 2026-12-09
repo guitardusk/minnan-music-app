@@ -31,3 +31,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/seed/seed_tracks.json
+    - assets/images/
