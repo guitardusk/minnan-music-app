@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+
 import '../core/taxonomy.dart';
 import '../data/track_repository.dart';
 import '../models/models.dart';
@@ -99,14 +101,14 @@ class _SearchPageState extends State<SearchPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.black12),
+        border: Border.all(color: AppTheme.ink.withValues(alpha: 0.08)),
         borderRadius: BorderRadius.circular(20),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
           value: value,
           hint: Text(label, style: const TextStyle(fontSize: 12)),
-          style: const TextStyle(fontSize: 12, color: Colors.black87),
+          style: const TextStyle(fontSize: 12, color: AppTheme.ink),
           items: [
             DropdownMenuItem<String?>(value: null, child: Text('全部$label')),
             for (final i in items)
@@ -124,14 +126,14 @@ class _SearchPageState extends State<SearchPage> {
         child: Text(
           '输入关键词后按搜索\n也可以只选筛选条件，直接看某一类',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: Colors.black.withValues(alpha: 0.4), height: 1.8),
+          style: TextStyle(fontSize: 12, color: AppTheme.ink.withValues(alpha: 0.4), height: 1.8),
         ),
       );
     }
     if (_results.isEmpty) {
       return Center(
         child: Text('没找到符合条件的曲目',
-            style: TextStyle(color: Colors.black.withValues(alpha: 0.5))),
+            style: TextStyle(color: AppTheme.ink.withValues(alpha: 0.5))),
       );
     }
     return ListView.separated(
@@ -144,7 +146,7 @@ class _SearchPageState extends State<SearchPage> {
           subtitle: Text(
             [t.genre, if (t.men != null) t.men!, if (t.performer != null) t.performer!]
                 .join(' · '),
-            style: TextStyle(fontSize: 12, color: Colors.black.withValues(alpha: 0.5)),
+            style: TextStyle(fontSize: 12, color: AppTheme.ink.withValues(alpha: 0.5)),
           ),
           trailing: const Icon(Icons.chevron_right, size: 18),
           onTap: () => Navigator.of(context).push(

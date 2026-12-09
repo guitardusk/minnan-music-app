@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+
 import '../core/taxonomy.dart';
 import '../data/track_repository.dart';
 import '../models/models.dart';
@@ -11,6 +13,9 @@ import '../services/analysis_service.dart';
 import '../services/export_service.dart';
 import '../services/player_service.dart';
 import '../services/recorder_service.dart';
+import 'widgets/chroma_dial.dart';
+import 'widgets/pitch_ribbon.dart';
+import 'widgets/ink_spectrum.dart';
 import 'widgets/instrument_bars.dart';
 import 'widgets/pitch_curve.dart';
 import 'widgets/spectrum_view.dart';
@@ -191,7 +196,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: 112),
         children: [
           _sourceCard(),
           if (_phase == _Phase.analyzing) _analyzingView(),
@@ -224,7 +229,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       ? (_result!.corrected ? '已有结果（人工修正过）' : '已有分析结果，可直接查看或重新听辨')
                       : '这条曲目还没有听辨过')
                   : '录音或选一个文件，分析结果只在本页显示，不会写进曲库',
-              style: TextStyle(fontSize: 12, color: Colors.black.withValues(alpha: 0.5)),
+              style: TextStyle(fontSize: 12, color: AppTheme.ink.withValues(alpha: 0.5)),
             ),
             const SizedBox(height: 12),
             if (_phase == _Phase.recording)
@@ -295,19 +300,15 @@ class _AnalysisPageState extends State<AnalysisPage> {
     );
   }
 
-  Widget _analyzingView() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-      child: Column(
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('正在逐帧分析音高、色谱与频谱…',
-              style: TextStyle(fontSize: 12, color: Colors.black54)),
-        ],
-      ),
-    );
-  }
+  Widget _analyzingView() => const _AnalyzingView();
+
+/// 分析进行中的动效。
+///
+/// 不用系统默认的转圈：静止的 spinner 会让人觉得"卡住了"。
+/// 这里做三件事——
+///  · 一段朱砂弧持续旋转（表示在动）
+///  · 中心一个圆随节奏脉动（心跳感）
+///  · 底部文案按真实的分析步骤轮播（让等待是有信息的）
 
   Widget _errorView() {
     return Padding(
@@ -381,21 +382,21 @@ class _AnalysisPageState extends State<AnalysisPage> {
               ],
             ),
             const SizedBox(height: 14),
-            _chromaBar(r.chroma),
+            Center(child: ChromaDial(chroma: r.chroma, tonic: r.tonic, scaleType: r.scaleType)),
           ],
         ),
       ),
       _sectionTitle('音高曲线'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: PitchCurve(time: r.f0Time, f0: r.f0, height: 190),
+        child: PitchRibbon(time: r.f0Time, f0: r.f0, tonic: r.tonic, height: 200),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
           '纵轴为对数频率，横线是 C2/C3/C4/C5 参考线。'
           '五声音阶的旋律在图上会呈现明显的"跳级"间隔。',
-          style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.45), height: 1.5),
+          style: TextStyle(fontSize: 11, color: AppTheme.ink.withValues(alpha: 0.45), height: 1.5),
         ),
       ),
       _sectionTitle('乐器识别'),
@@ -406,7 +407,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
       _sectionTitle('平均频谱'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: SpectrumView(spectrum: r.spectrum, height: 130),
+        child: InkSpectrum(spectrum: r.spectrum, height: 140),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -414,7 +415,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
           'V1 说明：乐器识别基于频谱特征规则（低频占比、谐波性、起音密度等）打分，'
           '并非神经网络模型，准确率约 60–75%，会受混响与多件乐器同奏影响。'
           'V2 会用你标注的数据训练真正的分类模型。',
-          style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.45), height: 1.6),
+          style: TextStyle(fontSize: 11, color: AppTheme.ink.withValues(alpha: 0.45), height: 1.6),
         ),
       ),
     ];
@@ -438,9 +439,9 @@ class _AnalysisPageState extends State<AnalysisPage> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.card,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.black12),
+          border: Border.all(color: AppTheme.ink.withValues(alpha: 0.08)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,12 +450,12 @@ class _AnalysisPageState extends State<AnalysisPage> {
               children: [
                 Text(label,
                     style: TextStyle(
-                        fontSize: 10, color: Colors.black.withValues(alpha: 0.4))),
+                        fontSize: 10, color: AppTheme.ink.withValues(alpha: 0.4))),
                 const Spacer(),
                 if (sub != null)
                   Text(sub,
                       style: TextStyle(
-                          fontSize: 9, color: Colors.black.withValues(alpha: 0.35))),
+                          fontSize: 9, color: AppTheme.ink.withValues(alpha: 0.35))),
               ],
             ),
             const SizedBox(height: 3),
@@ -468,7 +469,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 style: TextStyle(
                     fontSize: 10,
                     height: 1.4,
-                    color: Colors.black.withValues(alpha: 0.4))),
+                    color: AppTheme.ink.withValues(alpha: 0.4))),
           ],
         ),
       ),
@@ -488,7 +489,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
           children: [
             Text('色谱（12 音级能量）',
                 style: TextStyle(
-                    fontSize: 10, color: Colors.black.withValues(alpha: 0.4))),
+                    fontSize: 10, color: AppTheme.ink.withValues(alpha: 0.4))),
           ],
         ),
         const SizedBox(height: 6),
@@ -512,7 +513,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                     const SizedBox(height: 3),
                     Text(names[i],
                         style: TextStyle(
-                            fontSize: 8, color: Colors.black.withValues(alpha: 0.45))),
+                            fontSize: 8, color: AppTheme.ink.withValues(alpha: 0.45))),
                   ],
                 ),
               ),
@@ -522,3 +523,156 @@ class _AnalysisPageState extends State<AnalysisPage> {
     );
   }
 }
+
+class _AnalyzingView extends StatefulWidget {
+  const _AnalyzingView();
+
+  @override
+  State<_AnalyzingView> createState() => _AnalyzingViewState();
+}
+
+class _AnalyzingViewState extends State<_AnalyzingView>
+    with TickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  )..repeat();
+
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 950),
+  )..repeat(reverse: true);
+
+  static const _steps = [
+    '正在解码音频…',
+    '逐帧估算音高…',
+    '折叠十二律色谱…',
+    '比对五声音阶…',
+    '判定乐器音色…',
+  ];
+  int _step = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+      if (mounted) setState(() => _step = (_step + 1) % _steps.length);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _spin.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 36),
+      child: Column(
+        children: [
+          SizedBox(
+            width: 98,
+            height: 98,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ScaleTransition(
+                  scale: Tween<double>(begin: 0.88, end: 1.1).animate(
+                    CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
+                  ),
+                  child: Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppTheme.cinnabar.withValues(alpha: 0.06),
+                    ),
+                  ),
+                ),
+                RotationTransition(
+                  turns: _spin,
+                  child: CustomPaint(
+                    size: const Size(98, 98),
+                    painter: _ArcPainter(),
+                  ),
+                ),
+                const Icon(Icons.graphic_eq_rounded,
+                    size: 26, color: AppTheme.cinnabar),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
+              ),
+            ),
+            child: Text(
+              _steps[_step],
+              key: ValueKey(_step),
+              style: TextStyle(
+                fontSize: 12.5,
+                letterSpacing: 1,
+                color: AppTheme.inkSoft.withValues(alpha: 0.9),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArcPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final rect = Rect.fromCircle(center: c, radius: size.width / 2 - 3);
+    // 底环
+    canvas.drawArc(
+      rect,
+      0,
+      6.2832,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = AppTheme.cinnabar.withValues(alpha: 0.10),
+    );
+    // 朱砂弧（270°），配合旋转就是"在跑"的观感
+    canvas.drawArc(
+      rect,
+      -1.5708,
+      4.712,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..shader = SweepGradient(
+          colors: [
+            AppTheme.cinnabar.withValues(alpha: 0.0),
+            AppTheme.cinnabar,
+          ],
+          stops: const [0.55, 1.0],
+          transform: const GradientRotation(-1.5708),
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+

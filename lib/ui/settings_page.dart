@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+
 import '../data/track_repository.dart';
 import '../services/export_service.dart';
 import '../services/recorder_service.dart';
@@ -42,7 +44,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('我的')),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: 112),
         children: [
           _stats(),
           _section('数据'),
@@ -107,9 +109,9 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.card,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.black12),
+          border: Border.all(color: AppTheme.ink.withValues(alpha: 0.08)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +128,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(width: 8),
                 Text('条曲目',
                     style: TextStyle(
-                        fontSize: 12, color: Colors.black.withValues(alpha: 0.45))),
+                        fontSize: 12, color: AppTheme.ink.withValues(alpha: 0.45))),
               ],
             ),
             if (_counts.isNotEmpty) ...[
@@ -140,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       padding:
                           const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.04),
+                        color: AppTheme.ink.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('${e.key} ${e.value}',
@@ -161,7 +163,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Colors.black.withValues(alpha: 0.4))),
+                color: AppTheme.ink.withValues(alpha: 0.4))),
       );
 
   Widget _tile({
@@ -173,15 +175,15 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.card,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.07)),
+        border: Border.all(color: AppTheme.ink.withValues(alpha: 0.07)),
       ),
       child: ListTile(
-        leading: Icon(icon, size: 20, color: Colors.black.withValues(alpha: 0.6)),
+        leading: Icon(icon, size: 20, color: AppTheme.ink.withValues(alpha: 0.6)),
         title: Text(title, style: const TextStyle(fontSize: 14)),
         subtitle: Text(subtitle,
-            style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.45))),
+            style: TextStyle(fontSize: 11, color: AppTheme.ink.withValues(alpha: 0.45))),
         trailing: onTap == null
             ? null
             : const Icon(Icons.chevron_right, size: 18),
@@ -283,6 +285,6 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(s,
             style: TextStyle(
-                fontSize: 13, height: 1.65, color: Colors.black.withValues(alpha: 0.72))),
+                fontSize: 13, height: 1.65, color: AppTheme.ink.withValues(alpha: 0.72))),
       );
 }

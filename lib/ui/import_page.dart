@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+
+import '../core/theme.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/taxonomy.dart';
@@ -125,17 +127,17 @@ class _ImportPageState extends State<ImportPage> {
         children: [
           const SizedBox(height: 40),
           Icon(Icons.file_download_outlined,
-              size: 56, color: Colors.black.withValues(alpha: 0.15)),
+              size: 56, color: AppTheme.ink.withValues(alpha: 0.15)),
           const SizedBox(height: 12),
           Center(
             child: Text('还没有待导入的文件',
-                style: TextStyle(color: Colors.black.withValues(alpha: 0.5))),
+                style: TextStyle(color: AppTheme.ink.withValues(alpha: 0.5))),
           ),
           const SizedBox(height: 6),
           Center(
             child: Text('支持 wav / mp3 / m4a / flac，可一次选多个',
                 style:
-                    TextStyle(fontSize: 12, color: Colors.black.withValues(alpha: 0.35))),
+                    TextStyle(fontSize: 12, color: AppTheme.ink.withValues(alpha: 0.35))),
           ),
           const SizedBox(height: 24),
           Container(
@@ -149,7 +151,7 @@ class _ImportPageState extends State<ImportPage> {
               '公开平台的音乐多数仍在版权保护期内，直接导入并分享属于侵权。'
               'App 内置的示例条目只是元数据占位，不含音频。',
               style: TextStyle(
-                  fontSize: 12, height: 1.6, color: Colors.black.withValues(alpha: 0.65)),
+                  fontSize: 12, height: 1.6, color: AppTheme.ink.withValues(alpha: 0.65)),
             ),
           ),
         ],
@@ -168,7 +170,7 @@ class _ImportPageState extends State<ImportPage> {
       );
 
   Widget _list() => ListView.builder(
-        padding: const EdgeInsets.only(bottom: 100),
+        padding: const EdgeInsets.only(bottom: 112),
         itemCount: _pending.length,
         itemBuilder: (_, i) => _itemCard(i),
       );
@@ -183,7 +185,7 @@ class _ImportPageState extends State<ImportPage> {
         title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           p.basename(it.path),
-          style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.4)),
+          style: TextStyle(fontSize: 11, color: AppTheme.ink.withValues(alpha: 0.4)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
