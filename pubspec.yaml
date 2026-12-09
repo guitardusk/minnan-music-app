@@ -1,0 +1,33 @@
+name: minnan_music_app
+description: 闽南音乐数字档案与智能听辨 App（南音/歌仔戏/锦歌/北管/褒歌）
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 播放 / 录音
+  just_audio: ^0.9.40
+  record: ^6.1.2
+  # 本地数据库
+  sqflite: ^2.3.3
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  # 文件选择 / 分享导出
+  file_picker: ^8.1.2
+  share_plus: ^10.0.2
+  permission_handler: ^11.3.1
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/seed/seed_tracks.json
