@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart' show PlayerState;
 
+import '../core/almanac.dart';
 import '../core/genre_art.dart';
 import '../core/taxonomy.dart';
 import '../core/theme.dart';
@@ -116,6 +117,7 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
                   _actions(t),
                   if (_result != null) ..._analysisSection(_result!),
                   _note(t),
+                  _colophon(t),
                   const SizedBox(height: 36),
                 ],
               ),
@@ -681,6 +683,25 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
     );
   }
 
+
+  /// 落款：用干支纪年给这条记录题个尾。
+  /// 古籍卷末都有一行小字记年月，这几行小字是整页"古意"的收口。
+  Widget _colophon(Track t) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 4),
+      child: Center(
+        child: Text(
+          '收录于 ${Almanac.colophon(t.createdAt)}',
+          style: TextStyle(
+            fontFamily: 'MaShanZheng',
+            fontSize: 12.5,
+            letterSpacing: 1.6,
+            color: AppTheme.ink.withValues(alpha: 0.34),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _note(Track t) {
     if (t.note == null || t.note!.isEmpty) return const SizedBox.shrink();

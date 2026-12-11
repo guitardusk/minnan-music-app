@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/almanac.dart';
 import '../core/genre_art.dart';
 import '../core/theme.dart';
 import '../data/track_repository.dart';
@@ -11,6 +12,7 @@ import 'search_page.dart';
 import 'track_detail_page.dart';
 import 'transitions.dart';
 import 'widgets/mn_photo.dart';
+import 'widgets/paper_texture.dart';
 import 'widgets/seal_stamp.dart';
 
 /// P1/P2 合并页：乐库首页。
@@ -66,7 +68,13 @@ class LibraryPageState extends State<LibraryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: RefreshIndicator(
+      body: Stack(
+        children: [
+          // 宣纸纹理：极淡的噪点与帘纹，铺在最底下
+          const Positioned.fill(child: PaperTexture()),
+          // 底纹大字：一枚几乎看不见的"樂"，只在余光里
+          const InkWatermark(text: '樂', size: 240, alignment: Alignment.topRight),
+          RefreshIndicator(
         color: AppTheme.cinnabar,
         backgroundColor: AppTheme.card,
         onRefresh: reload,
@@ -96,9 +104,14 @@ class LibraryPageState extends State<LibraryPage> {
                 ),
               ),
             // 底部留白：悬浮玻璃栏浮在内容上，留出它的高度避免遮住最后一条
+            // 卷终：列表到底时的收束题字
+            if (!_loading && _tracks.isNotEmpty)
+              const SliverToBoxAdapter(child: ScrollEnd()),
             const SliverToBoxAdapter(child: SizedBox(height: 112)),
           ],
         ),
+      ),
+        ],
       ),
     );
   }
@@ -148,7 +161,7 @@ class LibraryPageState extends State<LibraryPage> {
                   Text(
                     _total == 0
                         ? '南音 · 歌仔戏 · 锦歌 · 北管'
-                        : '已收录 $_total 条曲目 · 全部离线可用',
+                        : '已收录 $_total 条 · ${Almanac.shichen(DateTime.now())}',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: AppTheme.inkSoft.withValues(alpha: 0.85),
