@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/genre_art.dart';
@@ -9,6 +11,7 @@ import 'search_page.dart';
 import 'track_detail_page.dart';
 import 'transitions.dart';
 import 'widgets/mn_photo.dart';
+import 'widgets/seal_stamp.dart';
 
 /// P1/P2 合并页：乐库首页。
 ///
@@ -30,6 +33,7 @@ class LibraryPageState extends State<LibraryPage> {
   List<Track> _tracks = const [];
   Map<String, int> _counts = const {};
   bool _loading = true;
+  Track? _daily; // 今日曲签：从曲库里随机抽一首
 
   @override
   void initState() {
@@ -46,6 +50,14 @@ class LibraryPageState extends State<LibraryPage> {
       _tracks = list;
       _counts = counts;
       _loading = false;
+      if (list.isNotEmpty) {
+        // 只在首次进入或原签已不在当前筛选里时重抽，避免每次刷新都换
+        if (_daily == null || !list.any((t) => t.id == _daily!.id)) {
+          _daily = list[math.Random().nextInt(list.length)];
+        }
+      } else {
+        _daily = null;
+      }
     });
   }
 
@@ -67,6 +79,7 @@ class LibraryPageState extends State<LibraryPage> {
             SliverToBoxAdapter(child: _banner()),
             SliverToBoxAdapter(child: _roomEntry()),
             SliverToBoxAdapter(child: _genreStrip()),
+            SliverToBoxAdapter(child: _dailySlip()),
             SliverToBoxAdapter(child: _listLabel()),
             if (_loading)
               SliverToBoxAdapter(child: _skeleton())
@@ -280,8 +293,15 @@ class LibraryPageState extends State<LibraryPage> {
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
       child: Pressable(
         onTap: () {
+          // 进屋子用圆形展开，像穿过月洞门
           Navigator.of(context).push(
-            mnRoute(CultureRoomPage(repo: widget.repo)),
+            moonGateRoute(
+              CultureRoomPage(repo: widget.repo),
+              origin: Offset(
+                MediaQuery.of(context).size.width / 2,
+                MediaQuery.of(context).size.height * 0.42,
+              ),
+            ),
           );
         },
         scale: 0.985,
@@ -564,6 +584,113 @@ class LibraryPageState extends State<LibraryPage> {
     );
   }
 
+  // ---------------- 今日曲签 ----------------
+
+  /// 今日曲签：从曲库里抽一首摆出来，像庙里抽一支签。
+  /// 作用不是推荐算法，而是给"今天听什么"一个温柔的入口——
+  /// 曲库大了以后，人是会被列表压住的。
+  Widget _dailySlip() {
+    final t = _daily;
+    if (t == null || _loading) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+      child: Pressable(
+        onTap: () => _open(t),
+        child: Container(
+          decoration: AppTheme.cardDeco(),
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          child: Row(
+            children: [
+              const BambooSlip(text: '曲签'),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text('今日曲签',
+                            style: TextStyle(
+                              fontSize: 10,
+                              letterSpacing: 1.6,
+                              color: AppTheme.cinnabar
+                                  .withValues(alpha: 0.85),
+                            )),
+                        const SizedBox(width: 8),
+                        Container(
+                          height: 1,
+                          width: 18,
+                          color: AppTheme.cinnabar.withValues(alpha: 0.25),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      t.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'MaShanZheng',
+                        fontSize: 23,
+                        height: 1.25,
+                        color: AppTheme.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      [
+                        t.genre,
+                        if (t.men != null && t.men != '待定') t.men!,
+                        if (t.instruments.isNotEmpty)
+                          t.instruments.take(2).join('·'),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color: AppTheme.inkSoft.withValues(alpha: 0.9)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Pressable(
+                onTap: () {
+                  if (_tracks.isEmpty) return;
+                  setState(() {
+                    _daily = _tracks[math.Random().nextInt(_tracks.length)];
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 9, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: AppTheme.cinnabar.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.refresh_rounded,
+                          size: 16, color: AppTheme.cinnabar),
+                      const SizedBox(height: 1),
+                      Text('换一支',
+                          style: TextStyle(
+                              fontSize: 8.5,
+                              letterSpacing: 0.5,
+                              color: AppTheme.cinnabar
+                                  .withValues(alpha: 0.9))),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ---------------- 列表标题 ----------------
 
   Widget _listLabel() {
@@ -733,8 +860,9 @@ class _TrackTile extends StatelessWidget {
                         if (track.men != null && track.men != '待定')
                           _tag(track.men!, AppTheme.indigo),
                         if (analyzed) ...[
-                          const SizedBox(width: 5),
-                          _tag('已听辨', AppTheme.jade),
+                          const SizedBox(width: 7),
+                          // 状态用盖章表达，比一行灰字更有"被听过"的痕迹感
+                          const SealStamp(text: '辨', size: 21),
                         ],
                         if (!hasAudio) ...[
                           const SizedBox(width: 5),

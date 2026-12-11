@@ -85,20 +85,25 @@ class AppTheme {
           letterSpacing: 1.2,
         ),
       ),
-      // 标题走"衬线感"：靠字重与字距模拟碑刻的稳重，不额外打包字体（省体积）
+      // 标题走毛笔楷书（马善政毛笔楷书），正文仍用系统字体：
+      // 书法字做正文会难读，但用在大标题上，整页的"古意"立刻立起来。
+      // 注意书法字体只有一个字重，字重一律 w400 —— 设 bold 会变成假粗、笔画糊。
       textTheme: const TextTheme(
         displaySmall: TextStyle(
-          fontSize: 30,
-          fontWeight: FontWeight.w700,
+          fontFamily: 'MaShanZheng',
+          fontSize: 34,
+          fontWeight: FontWeight.w400,
           color: ink,
-          letterSpacing: 3,
-          height: 1.2,
+          letterSpacing: 1.5,
+          height: 1.25,
         ),
         titleLarge: TextStyle(
-          fontSize: 19,
-          fontWeight: FontWeight.w600,
+          fontFamily: 'MaShanZheng',
+          fontSize: 24,
+          fontWeight: FontWeight.w400,
           color: ink,
-          letterSpacing: 1.0,
+          letterSpacing: 1.2,
+          height: 1.3,
         ),
         titleMedium: TextStyle(
           fontSize: 15,

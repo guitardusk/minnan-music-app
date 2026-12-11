@@ -681,49 +681,6 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
     );
   }
 
-  Widget _chromaBar(List<double> chroma) {
-    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-    if (chroma.length < 12) return const SizedBox.shrink();
-    final maxV = chroma.reduce((a, b) => a > b ? a : b);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('色谱（12 音级能量分布）',
-            style: TextStyle(
-                fontSize: 9.5,
-                letterSpacing: 0.6,
-                color: AppTheme.inkSoft.withValues(alpha: 0.8))),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < 12; i++)
-              Expanded(
-                child: Column(
-                  children: [
-                    Container(
-                      height: 42 * (maxV <= 0 ? 0 : chroma[i] / maxV),
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        color: chroma[i] >= maxV * 0.75
-                            ? AppTheme.cinnabar
-                            : AppTheme.cinnabar.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(names[i],
-                        style: TextStyle(
-                            fontSize: 7.5,
-                            color: AppTheme.inkSoft.withValues(alpha: 0.7))),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 
   Widget _note(Track t) {
     if (t.note == null || t.note!.isEmpty) return const SizedBox.shrink();

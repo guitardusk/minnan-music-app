@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'widgets/glass.dart';
 
-/// 页面转场：水平滑入 + 淡入，类似 iOS / ColorOS 的推入。
+/// 标准转场：水平滑入 + 淡入，类似 iOS / ColorOS 的推入。
 ///
 /// 三个细节决定了"原生感"：
 ///  1. 新页面从右侧整幅滑入（不是从底部弹起）
@@ -44,6 +46,63 @@ Route<T> mnRoute<T>(Widget page) {
       );
     },
   );
+}
+
+/// 月洞门转场：新页面从一个圆里向外展开，像穿过园林的月洞门。
+///
+/// 这是给「闽南文化房」专用的 —— 进一间屋子，用滑入太现代了，
+/// 圆形展开才配得上红砖厝的门洞意象。
+///
+/// 关键点：opaque 必须设为 false，否则下层页面不会被绘制，
+/// 圆形之外会露出黑底，就没有"门开在墙上"的效果了。
+Route<T> moonGateRoute<T>(Widget page, {Offset? origin}) {
+  return PageRouteBuilder<T>(
+    opaque: false,
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 640),
+    reverseTransitionDuration: const Duration(milliseconds: 440),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (context, animation, secondary, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeInOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return AnimatedBuilder(
+        animation: curved,
+        builder: (context, _) {
+          final size = MediaQuery.of(context).size;
+          final center = origin ?? Offset(size.width / 2, size.height * 0.44);
+          return ClipPath(
+            clipper: _CircleRevealClipper(
+              progress: curved.value,
+              center: center,
+            ),
+            child: child,
+          );
+        },
+      );
+    },
+  );
+}
+
+class _CircleRevealClipper extends CustomClipper<Path> {
+  _CircleRevealClipper({required this.progress, required this.center});
+
+  final double progress;
+  final Offset center;
+
+  @override
+  Path getClip(Size size) {
+    // 半径取到屏幕对角线，保证 progress=1 时完全覆盖
+    final maxR = math.sqrt(size.width * size.width + size.height * size.height);
+    return Path()
+      ..addOval(Rect.fromCircle(center: center, radius: maxR * progress));
+  }
+
+  @override
+  bool shouldReclip(covariant _CircleRevealClipper old) =>
+      old.progress != progress || old.center != center;
 }
 
 /// 按压反馈：按下快速缩小，松手回弹带轻微过冲 + 触觉反馈。

@@ -475,51 +475,6 @@ class _AnalysisPageState extends State<AnalysisPage> {
   }
 
   /// 12 音级色谱条形：能直观看出用了哪几个音，五声调式一眼可辨
-  Widget _chromaBar(List<double> chroma) {
-    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-    if (chroma.length < 12) return const SizedBox.shrink();
-    final maxV = chroma.reduce((a, b) => a > b ? a : b);
-    final primary = Theme.of(context).colorScheme.primary;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text('色谱（12 音级能量）',
-                style: TextStyle(
-                    fontSize: 10, color: AppTheme.ink.withValues(alpha: 0.4))),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < 12; i++)
-              Expanded(
-                child: Column(
-                  children: [
-                    Container(
-                      height: 46 * (maxV <= 0 ? 0 : chroma[i] / maxV),
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        color: chroma[i] >= maxV * 0.75
-                            ? primary
-                            : primary.withValues(alpha: 0.28),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(names[i],
-                        style: TextStyle(
-                            fontSize: 8, color: AppTheme.ink.withValues(alpha: 0.45))),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 class _AnalyzingView extends StatefulWidget {

@@ -32,3 +32,8 @@ flutter:
   assets:
     - assets/seed/seed_tracks.json
     - assets/images/
+  # 马善政毛笔楷书（SIL Open Font License）：只用于标题，正文仍用系统字体
+  fonts:
+    - family: MaShanZheng
+      fonts:
+        - asset: assets/fonts/MaShanZheng-Regular.ttf

@@ -183,9 +183,10 @@ class _CultureRoomPageState extends State<CultureRoomPage> {
                   Text(
                     '闽南文化房',
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 2,
+                      fontFamily: 'MaShanZheng',
+                      fontSize: 24,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 3,
                       color: const Color(0xFFFDF7EC),
                       shadows: [
                         Shadow(
