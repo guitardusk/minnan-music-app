@@ -13,6 +13,8 @@ import '../services/analysis_service.dart';
 import '../services/export_service.dart';
 import '../services/player_service.dart';
 import '../services/recorder_service.dart';
+import 'quiz_page.dart';
+import 'transitions.dart';
 import 'widgets/chroma_dial.dart';
 import 'widgets/pitch_ribbon.dart';
 import 'widgets/ink_spectrum.dart';
@@ -196,11 +198,92 @@ class _AnalysisPageState extends State<AnalysisPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 112),
         children: [
+          // 从底部 Tab 进来（没有指定曲目）时，先给一个"去玩一局"的入口
+          if (widget.track == null) _quizEntry(),
           _sourceCard(),
           if (_phase == _Phase.analyzing) _analyzingView(),
           if (_phase == _Phase.failed) _errorView(),
           if (_phase == _Phase.done && _result != null) ..._resultView(_result!),
         ],
+      ),
+    );
+  }
+
+  /// 听辨小考入口。放在听辨页最上方：
+  /// 实测听辨是"做事"，小考是"练耳"，两者天然挨着。
+  Widget _quizEntry() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Pressable(
+        onTap: () => Navigator.of(context).push(
+          mnRoute(QuizPage(repo: widget.repo)),
+        ),
+        child: Container(
+          decoration: AppTheme.cardDeco(),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppTheme.cinnabar.withValues(alpha: 0.14),
+                      AppTheme.gold.withValues(alpha: 0.12),
+                    ],
+                  ),
+                  border: Border.all(
+                      color: AppTheme.cinnabar.withValues(alpha: 0.2)),
+                ),
+                child: const Icon(Icons.psychology_alt_rounded,
+                    size: 22, color: AppTheme.cinnabar),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text('听辨小考',
+                            style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 5, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: AppTheme.gold.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text('练耳',
+                              style: TextStyle(
+                                  fontSize: 8,
+                                  letterSpacing: 1,
+                                  color: AppTheme.gold
+                                      .withValues(alpha: 0.95))),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '听一段，猜乐器与管门；考好了盖一枚十二律印',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          height: 1.5,
+                          color: AppTheme.inkSoft.withValues(alpha: 0.9)),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 18, color: AppTheme.ink.withValues(alpha: 0.25)),
+            ],
+          ),
+        ),
       ),
     );
   }
