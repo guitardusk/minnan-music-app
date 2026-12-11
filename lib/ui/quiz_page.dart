@@ -47,6 +47,7 @@ class _QuizPageState extends State<QuizPage> {
   bool _lastCorrect = false;
   int _seals = 0;
   bool _newSeal = false;
+  final List<_Quiz> _wrong = []; // 本局答错的题，结算时集中回顾
 
   static const _perQuestion = 20;
   static const _streakBonus = 5;
@@ -180,6 +181,7 @@ class _QuizPageState extends State<QuizPage> {
         _score += _perQuestion + (_streak > 1 ? _streakBonus : 0);
       } else {
         _streak = 0;
+        _wrong.add(q);
       }
     });
   }
@@ -211,6 +213,7 @@ class _QuizPageState extends State<QuizPage> {
     setState(() {
       _phase = _Phase.loading;
       _newSeal = false;
+      _wrong.clear();
     });
     await _boot();
   }
@@ -632,6 +635,10 @@ class _QuizPageState extends State<QuizPage> {
         ),
         const SizedBox(height: 26),
         _sealWall(),
+        if (_wrong.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          _wrongReview(),
+        ],
         const SizedBox(height: 22),
         Row(
           children: [
@@ -651,6 +658,71 @@ class _QuizPageState extends State<QuizPage> {
           ],
         ),
       ],
+    );
+  }
+
+  /// 本局错题回顾：答错的那几首集中列出来，可以点开重听。
+  /// 一局玩完只记得"错了 2 道"没有意义，知道错在哪、再听一遍才有用。
+  Widget _wrongReview() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: AppTheme.cardDeco(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('本局错题', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(width: 8),
+              Text('${_wrong.length} 道',
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      color: AppTheme.cinnabar.withValues(alpha: 0.85))),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('点一条可以回去重听那段',
+              style: TextStyle(
+                  fontSize: 10.5,
+                  color: AppTheme.inkSoft.withValues(alpha: 0.8))),
+          const SizedBox(height: 10),
+          for (final q in _wrong)
+            Pressable(
+              onTap: () async {
+                final ps = PlayerService.instance;
+                await ps.playFile(q.track.filePath,
+                    title: q.track.title,
+                    genre: q.track.genre,
+                    trackId: q.track.id);
+                final total = ps.duration;
+                if (total != null && total.inMilliseconds > 3000) {
+                  await ps.seek(Duration(
+                      milliseconds:
+                          (total.inMilliseconds * 0.2).round()));
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: Row(
+                  children: [
+                    Icon(Icons.play_circle_outline_rounded,
+                        size: 16,
+                        color: AppTheme.cinnabar.withValues(alpha: 0.7)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${q.track.title} · 应为「${q.answer}」',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

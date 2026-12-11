@@ -9,6 +9,7 @@ import '../data/track_repository.dart';
 import '../models/models.dart';
 import 'culture_room_page.dart';
 import 'search_page.dart';
+import 'star_map_page.dart';
 import 'track_detail_page.dart';
 import 'transitions.dart';
 import 'widgets/mn_photo.dart';
@@ -55,7 +56,7 @@ class LibraryPageState extends State<LibraryPage> {
       if (list.isNotEmpty) {
         // 只在首次进入或原签已不在当前筛选里时重抽，避免每次刷新都换
         if (_daily == null || !list.any((t) => t.id == _daily!.id)) {
-          _daily = list[math.Random().nextInt(list.length)];
+          _daily = _pickTimely(list);
         }
       } else {
         _daily = null;
@@ -464,6 +465,24 @@ class LibraryPageState extends State<LibraryPage> {
                 color: AppTheme.cinnabar.withValues(alpha: 0.35),
               ),
               const Spacer(),
+              Pressable(
+                onTap: () => Navigator.of(context).push(
+                  mnRoute(StarMapPage(repo: widget.repo)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.blur_on_rounded,
+                        size: 13,
+                        color: AppTheme.indigo.withValues(alpha: 0.8)),
+                    const SizedBox(width: 4),
+                    Text('图谱',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.indigo.withValues(alpha: 0.9))),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
               if (_genre != null)
                 Pressable(
                   onTap: () {
@@ -597,6 +616,40 @@ class LibraryPageState extends State<LibraryPage> {
     );
   }
 
+  // ---------------- 时令推荐 ----------------
+
+  /// 按时辰给一个"听什么"的建议。
+  ///
+  /// 这不是推荐算法，是一条**可解释的规矩**：
+  /// 南音的"指"是套曲，气长而缓，适合夜里；"谱"是纯器乐，清亮，适合白天；
+  /// "曲"有唱词，适合晨昏。这些说法来自南音本身的体裁性格。
+  static String _timeAdvice(DateTime now) {
+    final h = now.hour;
+    if (h >= 23 || h < 3) return '夜半人静，宜听指套，声缓而长';
+    if (h < 7) return '平旦初醒，宜听器谱，清而不喧';
+    if (h < 11) return '晨间宜听唱曲，字正腔圆';
+    if (h < 15) return '午后易倦，宜听轻快的谱';
+    if (h < 19) return '日入宜听曲，正好抒怀';
+    return '入夜宜听指套，宜慢不宜急';
+  }
+
+  static String _preferSubtype(int hour) {
+    if (hour >= 23 || hour < 3) return '指';
+    if (hour < 7) return '谱';
+    if (hour < 11) return '曲';
+    if (hour < 15) return '谱';
+    if (hour < 19) return '曲';
+    return '指';
+  }
+
+  /// 按当前时辰优先挑同类体裁；没有匹配的再退回全库随机
+  Track _pickTimely(List<Track> list) {
+    final sub = _preferSubtype(DateTime.now().hour);
+    final match = list.where((t) => t.subtype == sub).toList();
+    final pool = match.isNotEmpty ? match : list;
+    return pool[math.Random().nextInt(pool.length)];
+  }
+
   // ---------------- 今日曲签 ----------------
 
   /// 今日曲签：从曲库里抽一首摆出来，像庙里抽一支签。
@@ -622,7 +675,7 @@ class LibraryPageState extends State<LibraryPage> {
                   children: [
                     Row(
                       children: [
-                        Text('今日曲签',
+                        Text('时令曲签',
                             style: TextStyle(
                               fontSize: 10,
                               letterSpacing: 1.6,
@@ -651,17 +704,26 @@ class LibraryPageState extends State<LibraryPage> {
                     ),
                     const SizedBox(height: 3),
                     Text(
+                      _timeAdvice(DateTime.now()),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10,
+                          letterSpacing: 0.3,
+                          color: AppTheme.cinnabar.withValues(alpha: 0.72)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
                       [
                         t.genre,
+                        if (t.subtype != null) t.subtype!,
                         if (t.men != null && t.men != '待定') t.men!,
-                        if (t.instruments.isNotEmpty)
-                          t.instruments.take(2).join('·'),
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 10.5,
-                          color: AppTheme.inkSoft.withValues(alpha: 0.9)),
+                          color: AppTheme.inkSoft.withValues(alpha: 0.85)),
                     ),
                   ],
                 ),
@@ -671,7 +733,7 @@ class LibraryPageState extends State<LibraryPage> {
                 onTap: () {
                   if (_tracks.isEmpty) return;
                   setState(() {
-                    _daily = _tracks[math.Random().nextInt(_tracks.length)];
+                    _daily = _pickTimely(_tracks);
                   });
                 },
                 child: Container(
