@@ -17,8 +17,6 @@ import 'widgets/chroma_dial.dart';
 import 'widgets/pitch_ribbon.dart';
 import 'widgets/ink_spectrum.dart';
 import 'widgets/instrument_bars.dart';
-import 'widgets/pitch_curve.dart';
-import 'widgets/spectrum_view.dart';
 
 /// P4 听辨工作台。
 ///
@@ -424,7 +422,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
   Future<void> _playWorking() async {
     final p = _workingPath;
     if (p == null) return;
-    await PlayerService.instance.toggle(p);
+    await PlayerService.instance.toggle(p, title: _workingTitle);
   }
 
   Widget _sectionTitle(String s) => Padding(

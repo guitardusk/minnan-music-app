@@ -195,7 +195,8 @@ class _ImportPageState extends State<ImportPage> {
             IconButton(
               tooltip: '试听',
               icon: const Icon(Icons.play_arrow, size: 20),
-              onPressed: () => PlayerService.instance.toggle(it.path),
+              onPressed: () => PlayerService.instance.toggle(it.path,
+                  title: it.title, genre: it.genre),
             ),
             IconButton(
               tooltip: '移除',

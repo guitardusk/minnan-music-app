@@ -19,8 +19,6 @@ import 'widgets/pitch_ribbon.dart';
 import 'widgets/ink_spectrum.dart';
 import 'widgets/instrument_bars.dart';
 import 'widgets/mn_photo.dart';
-import 'widgets/pitch_curve.dart';
-import 'widgets/spectrum_view.dart';
 
 /// P3 曲目详情：顶部大图 + 播放 + 元数据 + 已缓存的听辨结果。
 class TrackDetailPage extends StatefulWidget {
@@ -87,7 +85,8 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
       _toast('音频文件已丢失（可能被系统清理），请重新导入');
       return;
     }
-    await PlayerService.instance.toggle(t.filePath);
+    await PlayerService.instance.toggle(t.filePath,
+        title: t.title, genre: t.genre, trackId: t.id);
   }
 
   @override

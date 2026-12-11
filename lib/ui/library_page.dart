@@ -4,6 +4,7 @@ import '../core/genre_art.dart';
 import '../core/theme.dart';
 import '../data/track_repository.dart';
 import '../models/models.dart';
+import 'culture_room_page.dart';
 import 'search_page.dart';
 import 'track_detail_page.dart';
 import 'transitions.dart';
@@ -64,6 +65,7 @@ class LibraryPageState extends State<LibraryPage> {
           slivers: [
             SliverToBoxAdapter(child: _header()),
             SliverToBoxAdapter(child: _banner()),
+            SliverToBoxAdapter(child: _roomEntry()),
             SliverToBoxAdapter(child: _genreStrip()),
             SliverToBoxAdapter(child: _listLabel()),
             if (_loading)
@@ -258,6 +260,142 @@ class LibraryPageState extends State<LibraryPage> {
                       letterSpacing: 1.6,
                       color: const Color(0xFFFDF7EC).withValues(alpha: 0.55),
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------- 文化房入口 ----------------
+
+  /// 「推门而入」入口卡：把一间真实的红砖厝厅堂做成可进入的空间。
+  /// 摆在 banner 和乐种条之间，是首页里唯一的"纵向入口"，
+  /// 用图片本身的纵深把人往里带。
+  Widget _roomEntry() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+      child: Pressable(
+        onTap: () {
+          Navigator.of(context).push(
+            mnRoute(CultureRoomPage(repo: widget.repo)),
+          );
+        },
+        scale: 0.985,
+        child: Container(
+          height: 108,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.ink.withValues(alpha: 0.10),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // 场景图横过来当门面：只露厅堂中段
+                Transform.translate(
+                  offset: const Offset(0, -18),
+                  child: MnPhoto(
+                    asset: 'assets/images/culture_room.jpg',
+                    radius: 0,
+                    warmth: 0.02,
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        AppTheme.ink.withValues(alpha: 0.82),
+                        AppTheme.ink.withValues(alpha: 0.35),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.58, 1.0],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.gold
+                                        .withValues(alpha: 0.22),
+                                    borderRadius: BorderRadius.circular(3),
+                                    border: Border.all(
+                                        color: AppTheme.gold
+                                            .withValues(alpha: 0.45)),
+                                  ),
+                                  child: const Text(
+                                    '新',
+                                    style: TextStyle(
+                                        fontSize: 8,
+                                        color: Color(0xFFF5D9A8),
+                                        letterSpacing: 1),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Text(
+                                  '推门进去看看',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1.6,
+                                    color: Color(0xFFFDF7EC),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              '一间红砖厝厅堂，琵琶、洞箫、拍板、曲簿都在等着被点开',
+                              maxLines: 2,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                height: 1.55,
+                                letterSpacing: 0.3,
+                                color:
+                                    const Color(0xFFFDF7EC).withValues(alpha: 0.8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.16),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.32)),
+                        ),
+                        child: const Icon(Icons.arrow_forward_rounded,
+                            size: 15, color: Color(0xFFFDF7EC)),
+                      ),
+                    ],
                   ),
                 ),
               ],

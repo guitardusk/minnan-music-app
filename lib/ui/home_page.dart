@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:just_audio/just_audio.dart' show PlayerState;
 
+import '../core/genre_art.dart';
 import '../core/theme.dart';
 import '../data/track_repository.dart';
+import '../services/player_service.dart';
 import 'analysis_page.dart';
 import 'import_page.dart';
 import 'library_page.dart';
 import 'settings_page.dart';
+import 'track_detail_page.dart';
 import 'transitions.dart';
 import 'widgets/glass.dart';
 
@@ -16,8 +20,8 @@ import 'widgets/glass.dart';
 /// 半透明 + 背景模糊 + 上缘高光，浮在内容之上而不是把内容顶上去，
 /// 所以滚动列表时能透出卡片，玻璃才有"材质"的感觉。
 ///
-/// extendBody: true 是让 body 延伸到悬浮栏下面；
-/// 各页面自己在滚动底部留出 110 的空白，避免最后一条被遮。
+/// 玻璃栏上方是**迷你播放条**（音乐 App 的标配）：
+/// 一旦开始播放，任何页面底部都会留一条正在放什么，随手可控。
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.repo});
 
@@ -50,7 +54,13 @@ class _HomePageState extends State<HomePage> {
           SettingsPage(repo: widget.repo),
         ],
       ),
-      bottomNavigationBar: _glassBar(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _MiniPlayer(repo: widget.repo),
+          _glassBar(),
+        ],
+      ),
     );
   }
 
@@ -100,7 +110,7 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 选中时图标轻轻上浮 1.5px，配合缩放产生"弹"的感觉
+            // 选中时图标轻轻上浮，配合缩放产生"弹"的感觉
             AnimatedSlide(
               offset: active ? const Offset(0, -0.06) : Offset.zero,
               duration: const Duration(milliseconds: 340),
@@ -133,6 +143,140 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 迷你播放条：常驻在玻璃栏上方，只在有播放内容时出现。
+class _MiniPlayer extends StatelessWidget {
+  const _MiniPlayer({required this.repo});
+
+  final TrackRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    final ps = PlayerService.instance;
+    return ValueListenableBuilder<NowPlaying?>(
+      valueListenable: ps.current,
+      builder: (context, np, _) {
+        return AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: MnCurves.spring,
+          alignment: Alignment.bottomCenter,
+          child: np == null
+              ? const SizedBox(width: double.infinity, height: 0)
+              : SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+                  child: Pressable(
+                    scale: 0.99,
+                    onTap: () {
+                      if (np.trackId == null) return;
+                      Navigator.of(context).push(
+                        mnRoute(TrackDetailPage(
+                            repo: repo, trackId: np.trackId!)),
+                      );
+                    },
+                    child: GlassPanel(
+                      radius: 20,
+                      blur: 22,
+                      opacity: 0.62,
+                      borderOpacity: 0.55,
+                      padding: const EdgeInsets.fromLTRB(8, 7, 6, 7),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(
+                              GenreArt.of(np.genre),
+                              width: 38,
+                              height: 38,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                width: 38,
+                                height: 38,
+                                color: AppTheme.paperDeep,
+                                alignment: Alignment.center,
+                                child: Icon(Icons.music_note_rounded,
+                                    size: 16,
+                                    color: AppTheme.ink
+                                        .withValues(alpha: 0.35)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  np.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.3),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  np.genre.isEmpty ? '正在播放' : np.genre,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: AppTheme.inkSoft
+                                          .withValues(alpha: 0.85)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // 播放 / 暂停：跟着真实播放状态走
+                          StreamBuilder<PlayerState>(
+                            stream: ps.stateStream,
+                            builder: (_, snap) {
+                              final playing = snap.data?.playing ?? false;
+                              return Pressable(
+                                scale: 0.88,
+                                onTap: () => ps.toggle(np.path,
+                                    title: np.title, genre: np.genre),
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.cinnabar,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    playing
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                    size: 20,
+                                    color: const Color(0xFFFDF7EC),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          Pressable(
+                            scale: 0.85,
+                            onTap: () => ps.stop(),
+                            child: SizedBox(
+                              width: 30,
+                              height: 34,
+                              child: Icon(Icons.close_rounded,
+                                  size: 16,
+                                  color:
+                                      AppTheme.ink.withValues(alpha: 0.4)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 }
