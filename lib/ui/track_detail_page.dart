@@ -10,7 +10,6 @@ import '../core/taxonomy.dart';
 import '../core/theme.dart';
 import '../data/track_repository.dart';
 import '../models/models.dart';
-import '../services/export_service.dart';
 import '../services/player_service.dart';
 import 'analysis_page.dart';
 import 'transitions.dart';
@@ -19,6 +18,7 @@ import 'widgets/chroma_dial.dart';
 import 'widgets/pitch_ribbon.dart';
 import 'widgets/ink_spectrum.dart';
 import 'widgets/instrument_bars.dart';
+import 'widgets/share_card.dart';
 import 'widgets/mn_photo.dart';
 
 /// P3 曲目详情：顶部大图 + 播放 + 元数据 + 已缓存的听辨结果。
@@ -151,13 +151,8 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
         ),
       ),
       actions: [
-        if (_result != null)
-          Pressable(
-            onTap: () async {
-              final f =
-                  await ExportService.instance.exportAnalysisReport(t, _result!);
-              await ExportService.instance.share(f);
-            },
+        Pressable(
+            onTap: () => _showShareCard(t),
             child: Padding(
               padding: const EdgeInsets.only(right: 6),
               child: GlassCircle(
@@ -252,6 +247,52 @@ class _TrackDetailPageState extends State<TrackDetailPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  final GlobalKey _cardKey = GlobalKey();
+
+  /// 分享卡片预览：先让用户看见要发出去的东西，再点分享。
+  void _showShareCard(Track t) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RepaintBoundary(
+                key: _cardKey,
+                child: ShareCard(track: t, result: _result),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text('取消',
+                        style: TextStyle(
+                            color: const Color(0xFFFDF7EC)
+                                .withValues(alpha: 0.75))),
+                  ),
+                  const SizedBox(width: 14),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await captureAndShareCard(_cardKey, t.title);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    icon: const Icon(Icons.ios_share_rounded, size: 16),
+                    label: const Text('分享这张卡片'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

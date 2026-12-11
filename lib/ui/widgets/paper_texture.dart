@@ -185,11 +185,24 @@ class ScrollEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 两端各加一个"轴头"：像手卷收拢时的木轴，
+    // 让这行题字有"卷到此为止"的实体感
+    Widget axle() => Container(
+          width: 5,
+          height: 5,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppTheme.cinnabar.withValues(alpha: 0.28),
+          ),
+        );
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 26),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          axle(),
+          const SizedBox(width: 8),
           Container(
             width: 34,
             height: 1,
@@ -211,6 +224,8 @@ class ScrollEnd extends StatelessWidget {
             height: 1,
             color: AppTheme.ink.withValues(alpha: 0.10),
           ),
+          const SizedBox(width: 8),
+          axle(),
         ],
       ),
     );

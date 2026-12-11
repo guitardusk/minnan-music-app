@@ -9,8 +9,8 @@ import '../services/player_service.dart';
 import 'analysis_page.dart';
 import 'import_page.dart';
 import 'library_page.dart';
+import 'now_playing_page.dart';
 import 'settings_page.dart';
-import 'track_detail_page.dart';
 import 'transitions.dart';
 import 'widgets/glass.dart';
 
@@ -171,10 +171,10 @@ class _MiniPlayer extends StatelessWidget {
                   child: Pressable(
                     scale: 0.99,
                     onTap: () {
-                      if (np.trackId == null) return;
+                      // 点迷你条进全屏播放页（音乐 App 的惯例），
+                      // 播放页右上角再进详情
                       Navigator.of(context).push(
-                        mnRoute(TrackDetailPage(
-                            repo: repo, trackId: np.trackId!)),
+                        mnRoute(NowPlayingPage(repo: repo)),
                       );
                     },
                     child: GlassPanel(
